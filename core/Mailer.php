@@ -32,13 +32,13 @@ class Mailer
 
     /* ── Public API ─────────────────────────────────────── */
 
-    public function send(string $to, string $toName, string $subject, string $htmlBody): bool
+    public function send(string $to, string $toName, string $subject, string $htmlBody, array $attachments = [], string $cc = ''): bool
     {
         $this->errors = [];
 
         // Validasi konfigurasi
         if (!$this->user || !$this->pass || !$this->fromEmail) {
-            $this->errors[] = 'SMTP belum dikonfigurasi. Isi pengaturan email di menu Settings.';
+            $this->errors[] = 'SMTP belum dikonfigurasi. Isi pengaturan email di menu Pengaturan.';
             return false;
         }
 
@@ -49,12 +49,15 @@ class Mailer
 
         // Coba kirim via SMTP socket
         try {
-            return $this->sendSmtp($to, $toName, $subject, $htmlBody);
+            return $this->sendSmtp($to, $toName, $subject, $htmlBody, $attachments, $cc);
         } catch (\Throwable $e) {
             $this->errors[] = 'SMTP error: ' . $e->getMessage();
 
-            // Fallback ke PHP mail() jika SMTP gagal
-            return $this->sendFallback($to, $subject, $htmlBody);
+            // Fallback ke PHP mail() hanya jika tanpa attachment
+            if (empty($attachments)) {
+                return $this->sendFallback($to, $subject, $htmlBody);
+            }
+            return false;
         }
     }
 
@@ -62,7 +65,7 @@ class Mailer
 
     /* ── SMTP socket ─────────────────────────────────────── */
 
-    private function sendSmtp(string $to, string $toName, string $subject, string $htmlBody): bool
+    private function sendSmtp(string $to, string $toName, string $subject, string $htmlBody, array $attachments = [], string $cc = ''): bool
     {
         $ssl    = ($this->port === 465);
         $prefix = $ssl ? 'ssl://' : '';
@@ -109,12 +112,18 @@ class Mailer
             fclose($sock);
             throw new \RuntimeException("Alamat penerima ditolak: {$to}");
         }
+        $ccList = array_filter(array_map('trim', explode(',', $cc)), fn($e) => filter_var($e, FILTER_VALIDATE_EMAIL));
+        foreach ($ccList as $ccAddr) {
+            $write("RCPT TO:<{$ccAddr}>");
+        }
 
         // Body
         $write('DATA');
-        $boundary = '----=_Part_' . md5(uniqid());
-        $headers  = $this->buildHeaders($to, $toName, $subject, $boundary);
-        $body     = $this->buildBody($htmlBody, $boundary);
+        $altBoundary = '----=_Alt_' . md5(uniqid('', true));
+        $mixBoundary = '----=_Mix_' . md5(uniqid('', true));
+        $hasAttach   = !empty($attachments);
+        $headers     = $this->buildHeaders($to, $toName, $subject, $hasAttach ? $mixBoundary : $altBoundary, $hasAttach, $ccList);
+        $body        = $this->buildBody($htmlBody, $altBoundary, $hasAttach ? $mixBoundary : null, $attachments);
         fputs($sock, $headers . $body . "\r\n.\r\n");
         $dataResp = fgets($sock, 4096);
 
@@ -130,40 +139,64 @@ class Mailer
 
     /* ── Build headers & body ────────────────────────────── */
 
-    private function buildHeaders(string $to, string $toName, string $subject, string $boundary): string
+    private function buildHeaders(string $to, string $toName, string $subject, string $boundary, bool $hasAttach = false, array $ccList = []): string
     {
         $date    = date('r');
         $msgId   = '<' . time() . '.' . md5(uniqid()) . '@' . gethostname() . '>';
         $fromEnc = '=?UTF-8?B?' . base64_encode($this->fromName) . '?=';
         $toEnc   = $toName ? ('=?UTF-8?B?' . base64_encode($toName) . '?= <' . $to . '>') : $to;
         $subjEnc = '=?UTF-8?B?' . base64_encode($subject) . '?=';
+        $ctype   = $hasAttach ? "multipart/mixed; boundary=\"{$boundary}\"" : "multipart/alternative; boundary=\"{$boundary}\"";
 
-        return "Date: {$date}\r\n"
+        $hdr = "Date: {$date}\r\n"
              . "From: {$fromEnc} <{$this->fromEmail}>\r\n"
-             . "To: {$toEnc}\r\n"
-             . "Subject: {$subjEnc}\r\n"
+             . "To: {$toEnc}\r\n";
+        if (!empty($ccList)) {
+            $hdr .= "Cc: " . implode(', ', $ccList) . "\r\n";
+        }
+        $hdr .= "Subject: {$subjEnc}\r\n"
              . "Message-ID: {$msgId}\r\n"
              . "MIME-Version: 1.0\r\n"
-             . "Content-Type: multipart/alternative; boundary=\"{$boundary}\"\r\n"
+             . "Content-Type: {$ctype}\r\n"
              . "X-Mailer: PHP/" . phpversion() . "\r\n"
              . "\r\n";
+        return $hdr;
     }
 
-    private function buildBody(string $html, string $boundary): string
+    private function buildBody(string $html, string $altBoundary, ?string $mixBoundary = null, array $attachments = []): string
     {
         // Plain text fallback
         $plain = strip_tags(preg_replace('/<br\s*\/?>/i', "\n", $html));
         $plain = html_entity_decode($plain, ENT_QUOTES, 'UTF-8');
 
-        return "--{$boundary}\r\n"
-             . "Content-Type: text/plain; charset=UTF-8\r\n"
-             . "Content-Transfer-Encoding: base64\r\n\r\n"
-             . chunk_split(base64_encode(wordwrap($plain, 76))) . "\r\n"
-             . "--{$boundary}\r\n"
-             . "Content-Type: text/html; charset=UTF-8\r\n"
-             . "Content-Transfer-Encoding: base64\r\n\r\n"
-             . chunk_split(base64_encode($html)) . "\r\n"
-             . "--{$boundary}--";
+        $altPart = "--{$altBoundary}\r\n"
+                 . "Content-Type: text/plain; charset=UTF-8\r\n"
+                 . "Content-Transfer-Encoding: base64\r\n\r\n"
+                 . chunk_split(base64_encode(wordwrap($plain, 76))) . "\r\n"
+                 . "--{$altBoundary}\r\n"
+                 . "Content-Type: text/html; charset=UTF-8\r\n"
+                 . "Content-Transfer-Encoding: base64\r\n\r\n"
+                 . chunk_split(base64_encode($html)) . "\r\n"
+                 . "--{$altBoundary}--\r\n";
+
+        if (!$mixBoundary || empty($attachments)) {
+            return $altPart;
+        }
+
+        $out = "--{$mixBoundary}\r\n"
+             . "Content-Type: multipart/alternative; boundary=\"{$altBoundary}\"\r\n\r\n"
+             . $altPart . "\r\n";
+
+        foreach ($attachments as $att) {
+            $fname = preg_replace('/[^a-zA-Z0-9._-]/', '_', $att['filename'] ?? 'dokumen.pdf');
+            $mime  = $att['mime'] ?? 'application/pdf';
+            $out .= "--{$mixBoundary}\r\n"
+                  . "Content-Type: {$mime}; name=\"{$fname}\"\r\n"
+                  . "Content-Transfer-Encoding: base64\r\n"
+                  . "Content-Disposition: attachment; filename=\"{$fname}\"\r\n\r\n"
+                  . chunk_split(base64_encode($att['content'])) . "\r\n";
+        }
+        return $out . "--{$mixBoundary}--";
     }
 
     /* ── PHP mail() fallback ─────────────────────────────── */

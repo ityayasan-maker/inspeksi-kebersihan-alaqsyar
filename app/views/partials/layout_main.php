@@ -212,10 +212,10 @@ body { background: #f4f6f9; font-family: 'Segoe UI', sans-serif; font-size: 14px
 <!-- ── Sidebar ── -->
 <nav id="sidebar">
   <a href="<?= Helper::baseUrl('dashboard') ?>" class="sb-brand">
-    <div class="sb-brand-icon"><i class="bi bi-clipboard2-check"></i></div>
+    <div class="sb-brand-icon"><i class="bi bi-building-check"></i></div>
     <div class="sb-brand-text">
-      <strong>Inspeksi Kebersihan</strong>
-      <span>Al Aqsyar Islamic School</span>
+      <strong>Portal HR / GA</strong>
+      <span>Yayasan Am Badar</span>
     </div>
   </a>
 
@@ -234,10 +234,18 @@ body { background: #f4f6f9; font-family: 'Segoe UI', sans-serif; font-size: 14px
   <div class="sb-section">
     <div class="sb-section-label">Utama</div>
     <?php sbLink('dashboard', 'speedometer2', 'Dashboard', $uri); ?>
-    <?php sbLink('inspeksi', 'clipboard2-check', 'Inspeksi', $uri); ?>
-    <?php sbLink('laporan', 'file-earmark-bar-graph', 'Laporan', $uri); ?>
+    <?php sbLink('inspeksi', 'clipboard2-check', 'Inspeksi Kebersihan', $uri); ?>
+    <?php sbLink('laporan', 'file-earmark-bar-graph', 'Laporan Inspeksi', $uri); ?>
     <?php sbLink('notifikasi', 'bell', 'Notifikasi', $uri); ?>
   </div>
+
+  <?php if (in_array($role, ['admin', 'supervisor'])): ?>
+  <div class="sb-section">
+    <div class="sb-section-label">HR / GA &amp; Surat</div>
+    <?php sbLink('surat', 'envelope-paper', 'Agenda &amp; Arsip Surat', $uri); ?>
+    <?php sbLink('surat/create', 'file-earmark-plus', 'Buat Surat Terformat', $uri); ?>
+  </div>
+  <?php endif; ?>
 
   <?php if (in_array($role, ['admin', 'supervisor'])): ?>
   <div class="sb-section">

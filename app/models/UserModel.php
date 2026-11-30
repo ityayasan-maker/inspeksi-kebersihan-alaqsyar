@@ -21,7 +21,7 @@ class UserModel extends Model
 
     public function allActive(string $role = ''): array
     {
-        $sql    = "SELECT id, name, email, role, phone, photo FROM users WHERE is_active = 1";
+        $sql    = "SELECT id, name, email, role, jabatan, phone, photo, ttd_image FROM users WHERE is_active = 1";
         $params = [];
         if ($role) { $sql .= " AND role = ?"; $params[] = $role; }
         return $this->query($sql . " ORDER BY name", $params);

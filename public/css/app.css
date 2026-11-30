@@ -298,26 +298,31 @@ body {
   .nav-link { padding: 10px 14px; }
 }
 
-/* ── Dark mode structure (kosmetik, siap pakai) ─────────────── */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bs-body-bg: #0f172a;
-    --bs-body-color: #e2e8f0;
-  }
-  /* Dark mode akan diaktifkan penuh di update mendatang */
-}
-
+/* ── Dark mode (hanya aktif jika user menekan tombol mode gelap) ── */
 /* .dark-mode class untuk toggle manual */
 body.dark-mode {
+  --bs-body-bg: #0f172a;
+  --bs-body-color: #e2e8f0;
+  --bs-card-bg: #1e293b;
+  --bs-list-group-bg: #1e293b;
+  --bs-list-group-color: #e2e8f0;
+  --bs-list-group-border-color: #334155;
   background: #0f172a;
   color: #e2e8f0;
 }
-body.dark-mode .page-card {
+body.dark-mode .page-card,
+body.dark-mode .card,
+body.dark-mode .list-group-item,
+body.dark-mode .modal-content {
   background: #1e293b;
-  border-color: rgba(255,255,255,.06);
+  color: #e2e8f0;
+  border-color: rgba(255,255,255,.08);
 }
+body.dark-mode .text-dark { color: #f1f5f9 !important; }
+body.dark-mode .text-muted { color: #94a3b8 !important; }
+body.dark-mode .bg-light { background-color: #334155 !important; color: #f1f5f9 !important; }
 body.dark-mode .table { --bs-table-bg: #1e293b; color: #e2e8f0; }
-body.dark-mode .table-light { --bs-table-accent-bg: #334155; }
+body.dark-mode .table-light { --bs-table-accent-bg: #334155; color: #f1f5f9; }
 body.dark-mode .form-control,
 body.dark-mode .form-select {
   background: #334155;

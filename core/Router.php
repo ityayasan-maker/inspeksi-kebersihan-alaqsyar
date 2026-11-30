@@ -91,6 +91,20 @@ class Router
         $this->add('GET',  'laporan/export-pdf',  'LaporanController@exportPdf');
         $this->add('GET',  'laporan/print',       'LaporanController@print');
 
+        // ── HR/GA: Surat & Agenda ─────────────────────────
+        $this->add('GET',  'surat',                'SuratController@index');
+        $this->add('GET',  'surat/create',         'SuratController@create');
+        $this->add('POST', 'surat/create',         'SuratController@store');
+        $this->add('GET',  'surat/detail/:id',     'SuratController@detail');
+        $this->add('GET',  'surat/edit/:id',       'SuratController@edit');
+        $this->add('POST', 'surat/edit/:id',       'SuratController@update');
+        $this->add('POST', 'surat/delete',         'SuratController@delete');
+        $this->add('GET',  'surat/pdf/:id',        'SuratController@downloadPdf');
+        $this->add('GET',  'surat/print/:id',      'SuratController@printPreview');
+        $this->add('POST', 'surat/send-email/:id', 'SuratController@sendEmail');
+        $this->add('POST', 'surat/delete-lampiran','SuratController@deleteLampiran');
+        $this->add('GET',  'surat/next-number',    'SuratController@nextNumberAjax');
+
         // ── Notifikasi ────────────────────────────────────
         $this->add('GET',  'notifikasi',          'NotifikasiController@index');
         $this->add('POST', 'notifikasi/read',     'NotifikasiController@markRead');

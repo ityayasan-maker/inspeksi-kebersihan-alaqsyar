@@ -49,6 +49,24 @@ class Uploader
     }
 
     /**
+     * Upload gambar tanda tangan digital (PNG/JPG/WebP)
+     */
+    public function uploadSignature(array $file, int $userId): array
+    {
+        $targetDir = $this->baseDir . '/ttd';
+        return $this->process($file, $targetDir, "ttd_{$userId}", true);
+    }
+
+    /**
+     * Upload lampiran / bukti surat (foto lembur, screenshot maps, bukti tagihan)
+     */
+    public function uploadSuratFile(array $file, int $suratId, string $prefix = 'lampiran'): array
+    {
+        $targetDir = $this->baseDir . "/surat/{$suratId}";
+        return $this->process($file, $targetDir, $prefix);
+    }
+
+    /**
      * Hapus file upload
      */
     public function delete(string $relativePath): bool
@@ -62,7 +80,7 @@ class Uploader
 
     /* ── Core process ────────────────────────────────────── */
 
-    private function process(array $file, string $targetDir, string $prefixName = ''): array
+    private function process(array $file, string $targetDir, string $prefixName = '', bool $preservePng = false): array
     {
         // 1. Cek upload error
         if (!isset($file['tmp_name']) || $file['error'] !== UPLOAD_ERR_OK) {
@@ -104,13 +122,14 @@ class Uploader
         }
 
         // 6. Generate nama file unik
-        $ext      = 'jpg'; // selalu simpan sebagai JPG/WebP setelah compress
+        $usePng   = $preservePng && $mimeType === 'image/png';
+        $ext      = $usePng ? 'png' : 'jpg';
         $prefix   = $prefixName ?: 'foto';
         $filename = $prefix . '_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
         $destPath = $targetDir . '/' . $filename;
 
         // 7. Proses gambar (resize + compress)
-        $processed = $this->processImage($file['tmp_name'], $mimeType, $destPath);
+        $processed = $this->processImage($file['tmp_name'], $mimeType, $destPath, $usePng);
         if (!$processed) {
             return $this->err('Gagal memproses gambar.');
         }
@@ -120,7 +139,7 @@ class Uploader
 
     /* ── Image processing ────────────────────────────────── */
 
-    private function processImage(string $srcPath, string $mime, string $destPath): bool
+    private function processImage(string $srcPath, string $mime, string $destPath, bool $saveAsPng = false): bool
     {
         // Buat resource dari sumber
         $src = match($mime) {
@@ -159,8 +178,10 @@ class Uploader
         // Resize dengan resampling halus
         imagecopyresampled($dst, $src, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
 
-        // Simpan sebagai JPEG
-        $result = imagejpeg($dst, $destPath, $this->quality);
+        // Simpan sebagai PNG (untuk TTD transparan) atau JPEG
+        $result = $saveAsPng
+            ? imagepng($dst, $destPath, 6)
+            : imagejpeg($dst, $destPath, $this->quality);
 
         imagedestroy($src);
         imagedestroy($dst);

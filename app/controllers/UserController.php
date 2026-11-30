@@ -12,7 +12,7 @@ class UserController extends Controller
     public function index(): void
     {
         AuthMiddleware::adminOnly();
-        $users     = $this->model->query("SELECT id,name,email,role,phone,is_active,created_at FROM users ORDER BY role,name");
+        $users     = $this->model->query("SELECT id,name,email,role,jabatan,phone,ttd_image,is_active,created_at FROM users ORDER BY role,name");
         $pageTitle = 'Manajemen Pengguna';
         $this->layout('master.user.index', compact('users', 'pageTitle'));
     }
@@ -34,6 +34,12 @@ class UserController extends Controller
         $data['password'] = password_hash($data['password'], PASSWORD_BCRYPT, ['cost' => 12]);
         unset($data['password_confirm']);
         $id = $this->model->insert($data);
+        if (!empty($_FILES['ttd_image']['tmp_name'])) {
+            $up = (new Uploader())->uploadSignature($_FILES['ttd_image'], $id);
+            if ($up['success']) {
+                $this->model->update($id, ['ttd_image' => $up['filename']]);
+            }
+        }
         $this->logActivity('create', 'users', $id, "Tambah user: {$data['name']}");
         Session::flash('success', 'Pengguna berhasil ditambahkan.');
         $this->redirect('users');
@@ -61,6 +67,16 @@ class UserController extends Controller
             unset($data['password']);
         }
         unset($data['password_confirm']);
+        if (!empty($_FILES['ttd_image']['tmp_name'])) {
+            $up = (new Uploader())->uploadSignature($_FILES['ttd_image'], (int)$id);
+            if ($up['success']) {
+                $old = $this->model->find((int)$id);
+                if (!empty($old['ttd_image'])) {
+                    (new Uploader())->delete('ttd/' . $old['ttd_image']);
+                }
+                $data['ttd_image'] = $up['filename'];
+            }
+        }
         $this->model->update((int)$id, $data);
         $this->logActivity('update', 'users', (int)$id);
         Session::flash('success', 'Pengguna berhasil diperbarui.');
@@ -91,12 +107,27 @@ class UserController extends Controller
     {
         AuthMiddleware::check();
         $this->verifyCsrf();
-        $id   = Session::get('user_id');
-        $name = trim($this->post('name', ''));
-        $phone = trim($this->post('phone', ''));
+        $id      = Session::get('user_id');
+        $name    = trim($this->post('name', ''));
+        $phone   = trim($this->post('phone', ''));
+        $jabatan = trim($this->post('jabatan', ''));
         if (!$name) { Session::flash('error', 'Nama wajib diisi.'); $this->redirect('users/profile'); }
 
-        $update = ['name' => $name, 'phone' => $phone];
+        $update = ['name' => $name, 'phone' => $phone, 'jabatan' => $jabatan ?: null];
+
+        if (!empty($_FILES['ttd_image']['tmp_name'])) {
+            $up = (new Uploader())->uploadSignature($_FILES['ttd_image'], $id);
+            if ($up['success']) {
+                $old = $this->model->find($id);
+                if (!empty($old['ttd_image'])) {
+                    (new Uploader())->delete('ttd/' . $old['ttd_image']);
+                }
+                $update['ttd_image'] = $up['filename'];
+            } else {
+                Session::flash('error', 'Gagal upload TTD: ' . $up['error']);
+                $this->redirect('users/profile');
+            }
+        }
 
         // Ganti password
         $newPw = $this->post('new_password', '');
@@ -117,13 +148,14 @@ class UserController extends Controller
 
     private function validateUser(bool $isEdit = false): array
     {
-        $name  = trim($this->post('name', ''));
-        $email = trim($this->post('email', ''));
-        $role  = $this->post('role', 'petugas');
-        $phone = trim($this->post('phone', ''));
-        $pw    = $this->post('password', '');
-        $pw2   = $this->post('password_confirm', '');
-        $roles = ['admin','supervisor','petugas'];
+        $name    = trim($this->post('name', ''));
+        $email   = trim($this->post('email', ''));
+        $role    = $this->post('role', 'petugas');
+        $jabatan = trim($this->post('jabatan', ''));
+        $phone   = trim($this->post('phone', ''));
+        $pw      = $this->post('password', '');
+        $pw2     = $this->post('password_confirm', '');
+        $roles   = ['admin','supervisor','petugas'];
 
         if (!$name || !$email || !in_array($role, $roles)) return [null, 'Data tidak lengkap.'];
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) return [null, 'Format email tidak valid.'];
@@ -132,7 +164,7 @@ class UserController extends Controller
         if ($pw && $pw !== $pw2) return [null, 'Konfirmasi password tidak cocok.'];
 
         return [
-            compact('name','email','role','phone') + ['password' => $pw, 'password_confirm' => $pw2, 'is_active' => 1],
+            compact('name','email','role','jabatan','phone') + ['password' => $pw, 'password_confirm' => $pw2, 'is_active' => 1],
             null
         ];
     }
