@@ -84,7 +84,7 @@ class AuthController extends Controller
 
         // Redirect ke halaman semula atau dashboard
         $redirect = Session::flash('redirect_after_login') ?: '';
-        $base     = rtrim($this->appConfig['url'], '/') . '/';
+        $base     = rtrim(Helper::baseUrl(), '/') . '/';
         if ($redirect && str_starts_with($redirect, $base)) {
             header("Location: {$redirect}");
             exit;
@@ -95,11 +95,12 @@ class AuthController extends Controller
     /* ── GET /logout ─────────────────────────────────────── */
     public function logout(): void
     {
-        $userId = Session::get('user_id');
+        $userId  = Session::get('user_id');
+        $timeout = isset($_GET['timeout']);
         if ($userId) {
-            $this->logActivity('logout', 'auth', $userId, 'Logout');
+            $this->logActivity('logout', 'auth', $userId, $timeout ? 'Session timeout (30 menit idle)' : 'Logout');
         }
         Session::destroy();
-        $this->redirect('login');
+        $this->redirect($timeout ? 'login?timeout=1' : 'login');
     }
 }

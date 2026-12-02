@@ -23,11 +23,10 @@
   border-radius: 0 3px 3px 0;
 }
 
-/* Hover effect dengan ripple subtle */
+/* Hover effect stabil tanpa menggeser atau menyusutkan teks */
 .sb-link:hover {
   background: rgba(255,255,255,.1);
-  padding-left: 15px;
-  transition: all .15s ease;
+  transition: background .15s ease, color .15s ease;
 }
 
 /* ── Topbar enhancements ────────────────────────────────────── */
@@ -82,16 +81,14 @@ body.dark-mode .topbar-notif:hover { background: #1e293b; color: #e2e8f0; }
   max-height: 0;
   overflow: hidden;
   opacity: 0;
-  transform: translateY(-6px);
-  transition: max-height .28s cubic-bezier(.4,0,.2,1), opacity .22s ease, transform .22s ease;
+  transition: max-height .26s cubic-bezier(.4,0,.2,1), opacity .2s ease;
 }
 .sb-submenu.open {
   max-height: 460px;
   opacity: 1;
-  transform: translateY(0);
 }
 .sb-submenu .sb-link {
-  padding-left: 28px;
+  padding: 7px 12px 7px 28px;
   font-size: 12.5px;
 }
 .sb-submenu .sb-link::before { left: 14px; }

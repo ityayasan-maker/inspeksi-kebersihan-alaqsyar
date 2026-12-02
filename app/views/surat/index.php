@@ -103,28 +103,7 @@ $jenisIcon = [
   </div>
 </div>
 
-<!-- Shortcut Template Cepat -->
-<div class="page-card mb-3">
-  <div class="page-card-header">
-    <h5 class="mb-0"><i class="bi bi-file-earmark-plus me-2 text-primary"></i>Buat Surat Terformat Baru</h5>
-  </div>
-  <div class="d-flex flex-wrap gap-2">
-    <a href="<?= Helper::baseUrl('surat/create?jenis=rfp_perjalanan') ?>" class="btn btn-success btn-sm">
-      <i class="bi bi-car-front me-1"></i>+ RFP Reimburse Perjalanan
-    </a>
-    <a href="<?= Helper::baseUrl('surat/create?jenis=tugas_lembur') ?>" class="btn btn-primary btn-sm">
-      <i class="bi bi-clock-history me-1"></i>+ Surat Tugas Lembur
-    </a>
-    <a href="<?= Helper::baseUrl('surat/create?jenis=rfp_operasional') ?>" class="btn btn-dark btn-sm">
-      <i class="bi bi-receipt me-1"></i>+ RFP Tagihan / Operasional
-    </a>
-    <a href="<?= Helper::baseUrl('surat/create?jenis=surat_keluar') ?>" class="btn btn-outline-secondary btn-sm">
-      <i class="bi bi-journal-arrow-up me-1"></i>+ Catat Agenda Surat
-    </a>
-  </div>
-</div>
-
-<!-- Filter -->
+<!-- Filter & Aksi Cepat -->
 <div class="page-card mb-3">
   <form method="GET" action="<?= Helper::baseUrl('surat') ?>" class="row g-2 align-items-end">
     <div class="col-md-3">
@@ -165,13 +144,28 @@ $jenisIcon = [
 
 <!-- Daftar Surat + Popup View Switcher -->
 <div class="page-card">
-  <div class="page-card-header">
+  <div class="page-card-header flex-wrap gap-2">
     <h5 class="mb-0"><i class="bi bi-envelope-paper me-2 text-primary"></i>Daftar Surat &amp; Pengajuan
-      <span class="badge bg-secondary ms-2"><?= count($rows) ?> data</span>
+      <span class="badge bg-secondary ms-2"><?= count($rows) ?></span>
     </h5>
 
-    <!-- Button Popup View (Detail / Ikon) -->
-    <div class="dropdown">
+    <div class="d-flex align-items-center gap-2">
+      <!-- Buat Surat Dropdown -->
+      <div class="dropdown">
+        <button class="btn btn-sm btn-success dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="bi bi-plus-lg me-1"></i>Buat Surat
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow border-0" style="min-width:240px; border-radius:10px;">
+          <li><a class="dropdown-item py-2 small" href="<?= Helper::baseUrl('surat/create?jenis=rfp_perjalanan') ?>"><i class="bi bi-car-front me-2 text-primary"></i>RFP Reimburse Perjalanan</a></li>
+          <li><a class="dropdown-item py-2 small" href="<?= Helper::baseUrl('surat/create?jenis=tugas_lembur') ?>"><i class="bi bi-clock-history me-2 text-primary"></i>Surat Tugas Lembur</a></li>
+          <li><a class="dropdown-item py-2 small" href="<?= Helper::baseUrl('surat/create?jenis=rfp_operasional') ?>"><i class="bi bi-receipt me-2 text-danger"></i>RFP Tagihan / Operasional</a></li>
+          <li><hr class="dropdown-divider my-1"></li>
+          <li><a class="dropdown-item py-2 small" href="<?= Helper::baseUrl('surat/create?jenis=surat_keluar') ?>"><i class="bi bi-journal-text me-2 text-secondary"></i>Catat Agenda Surat Umum</a></li>
+        </ul>
+      </div>
+
+      <!-- Button Popup View (Detail / Ikon) -->
+      <div class="dropdown">
       <button class="btn btn-sm btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="btnViewPopup">
         <i class="bi bi-layout-three-columns me-1"></i>View: <span id="lblActiveView">Detail</span>
       </button>
@@ -191,6 +185,7 @@ $jenisIcon = [
           </button>
         </li>
       </ul>
+      </div>
     </div>
   </div>
 

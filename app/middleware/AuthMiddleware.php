@@ -11,17 +11,16 @@ class AuthMiddleware
     {
         if (!Session::isLoggedIn()) {
             Session::flash('redirect_after_login', $_SERVER['REQUEST_URI'] ?? '');
-            $cfg = require ROOT_PATH . '/config/app.php';
-            header('Location: ' . rtrim($cfg['url'], '/') . '/login');
+            header('Location: ' . Helper::baseUrl('login'));
             exit;
         }
 
-        // Cek session lifetime
+        // Cek session lifetime (30 menit idle timeout)
         $lastActivity = Session::get('last_activity', 0);
         $cfg          = require ROOT_PATH . '/config/app.php';
         if ($lastActivity && (time() - $lastActivity) > $cfg['session_lifetime']) {
             Session::destroy();
-            header('Location: ' . rtrim($cfg['url'], '/') . '/login?timeout=1');
+            header('Location: ' . Helper::baseUrl('login?timeout=1'));
             exit;
         }
         Session::set('last_activity', time());
@@ -32,8 +31,7 @@ class AuthMiddleware
     {
         self::check();
         if (!Session::isRole($roles)) {
-            $cfg = require ROOT_PATH . '/config/app.php';
-            header('Location: ' . rtrim($cfg['url'], '/') . '/dashboard');
+            header('Location: ' . Helper::baseUrl('dashboard'));
             exit;
         }
     }

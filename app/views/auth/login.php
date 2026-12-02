@@ -225,7 +225,7 @@ body::before {
           >
         </div>
 
-        <div class="mb-3">
+        <div class="mb-2">
           <label class="form-label" for="password">
             <i class="bi bi-lock me-1"></i>Password
           </label>
@@ -245,6 +245,15 @@ body::before {
           </div>
         </div>
 
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="rememberMe">
+            <label class="form-check-label small text-secondary" for="rememberMe" style="cursor:pointer">
+              Ingat saya di perangkat ini
+            </label>
+          </div>
+        </div>
+
         <button type="submit" class="btn-login" id="btnLogin">
           <i class="bi bi-box-arrow-in-right me-1"></i>Masuk
         </button>
@@ -259,6 +268,20 @@ body::before {
 </div>
 
 <script>
+// Muat kredensial tersimpan jika pernah centang Ingat Saya & login berhasil
+(function() {
+  try {
+    const raw = localStorage.getItem('hrga_saved_cred');
+    if (raw) {
+      const cred = JSON.parse(atob(raw));
+      if (cred.email) document.getElementById('email').value = cred.email;
+      if (cred.pw)    document.getElementById('password').value = cred.pw;
+      document.getElementById('rememberMe').checked = true;
+    }
+  } catch (e) {}
+  sessionStorage.removeItem('hrga_pending_cred');
+})();
+
 // Toggle password visibility
 document.getElementById('togglePw').addEventListener('click', function () {
   const pw   = document.getElementById('password');
@@ -272,8 +295,18 @@ document.getElementById('togglePw').addEventListener('click', function () {
   }
 });
 
-// Disable button saat submit
+// Simpan sementara sebelum submit (akan dipromosikan ke localStorage saat login berhasil)
 document.getElementById('loginForm').addEventListener('submit', function () {
+  const rem   = document.getElementById('rememberMe').checked;
+  const email = document.getElementById('email').value.trim();
+  const pw    = document.getElementById('password').value;
+  if (rem && email && pw) {
+    sessionStorage.setItem('hrga_pending_cred', btoa(JSON.stringify({ email, pw })));
+  } else {
+    localStorage.removeItem('hrga_saved_cred');
+    sessionStorage.removeItem('hrga_pending_cred');
+  }
+
   const btn = document.getElementById('btnLogin');
   btn.disabled = true;
   btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Memproses...';

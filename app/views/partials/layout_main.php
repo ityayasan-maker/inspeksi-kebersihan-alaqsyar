@@ -96,13 +96,15 @@ body { background: #f4f6f9; font-family: 'Segoe UI', sans-serif; font-size: 14px
 .sb-link {
   display: flex; align-items: center; gap: 10px;
   padding: 9px 12px; border-radius: 8px;
-  color: rgba(255,255,255,.75); text-decoration: none;
-  font-size: 13px; transition: background .15s, color .15s;
+  color: rgba(255,255,255,.78); text-decoration: none;
+  font-size: 13px; font-weight: 500;
+  transition: background .15s, color .15s;
   margin-bottom: 2px;
+  white-space: nowrap;
 }
 .sb-link i { font-size: 15px; width: 18px; text-align: center; flex-shrink: 0; }
 .sb-link:hover  { background: rgba(255,255,255,.1); color: #fff; }
-.sb-link.active { background: rgba(255,255,255,.18); color: #fff; font-weight: 600; }
+.sb-link.active { background: rgba(255,255,255,.18); color: #fff; }
 .sb-link .badge { margin-left: auto; font-size: 10px; }
 
 /* Submenu dengan animasi dropdown */
@@ -423,6 +425,31 @@ setInterval(loadNotifCount, 60000); // refresh tiap 1 menit
 // Base URL untuk JS fetch
 window.BASE_URL = '<?= rtrim(Helper::baseUrl(), "/") ?>';
 window.CSRF_TOKEN = '<?= Session::csrfToken() ?>';
+
+// Promosikan kredensial "Ingat Saya" setelah login berhasil
+(function() {
+  const pending = sessionStorage.getItem('hrga_pending_cred');
+  if (pending) {
+    localStorage.setItem('hrga_saved_cred', pending);
+    sessionStorage.removeItem('hrga_pending_cred');
+  }
+})();
+
+// Idle Timeout Otomatis 30 Menit (1.800.000 ms) tanpa aktivitas
+(function() {
+  const IDLE_LIMIT = 30 * 60 * 1000;
+  let idleTimer;
+  function resetIdleTimer() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      window.location.href = window.BASE_URL + '/logout?timeout=1';
+    }, IDLE_LIMIT);
+  }
+  ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart'].forEach(evt => {
+    document.addEventListener(evt, resetIdleTimer, { passive: true });
+  });
+  resetIdleTimer();
+})();
 
 // ── SweetAlert delete confirm helper ─────────────────
 function confirmDelete(formId) {

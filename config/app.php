@@ -23,8 +23,8 @@ return [
         'path'       => PUBLIC_PATH . '/uploads',
     ],
 
-    // Session
-    'session_lifetime' => 7200, // detik
+    // Session (30 menit idle timeout)
+    'session_lifetime' => 1800, // detik
 
     // Pagination
     'per_page' => 15,
