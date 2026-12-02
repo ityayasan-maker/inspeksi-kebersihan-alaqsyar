@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=yes">
-<title><?= Helper::e($pageTitle ?? 'Dashboard') ?> — Inspeksi Kebersihan</title>
+<title><?= Helper::e($pageTitle ?? 'Dashboard') ?> — Portal HR & GA Yayasan Am Badar</title>
 
 <!-- PWA Support -->
 <link rel="manifest" href="<?= Helper::baseUrl('manifest.json') ?>">
-<meta name="theme-color" content="#1a5c38">
+<meta name="theme-color" content="#0e1b5c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Inspeksi">
+<meta name="apple-mobile-web-app-title" content="HR GA Am Badar">
 <link rel="apple-touch-icon" sizes="180x180" href="<?= Helper::baseUrl('icons/apple-touch-icon-180x180.png') ?>">
 <link rel="apple-touch-icon" href="<?= Helper::baseUrl('icons/apple-touch-icon.png') ?>">
 <link rel="icon" type="image/png" sizes="192x192" href="<?= Helper::baseUrl('icons/icon-192x192.png') ?>">
@@ -25,11 +25,11 @@
 
 <style>
 :root {
-  --green-dark:  #1a5c38;
-  --green-main:  #2d8653;
-  --green-light: #e8f5ee;
+  --green-dark:  #0e1b5c;
+  --green-main:  #1d4ed8;
+  --green-light: #eff6ff;
   --gold:        #c9a84c;
-  --sidebar-w:   240px;
+  --sidebar-w:   248px;
   --topbar-h:    56px;
 }
 
@@ -39,7 +39,7 @@ body { background: #f4f6f9; font-family: 'Segoe UI', sans-serif; font-size: 14px
 #sidebar {
   position: fixed; top: 0; left: 0; bottom: 0;
   width: var(--sidebar-w);
-  background: linear-gradient(180deg, #0f3322 0%, #1a5c38 100%);
+  background: linear-gradient(180deg, #091342 0%, #0e1b5c 55%, #16308a 100%);
   z-index: 1040;
   display: flex; flex-direction: column;
   transition: transform .3s;
@@ -105,13 +105,20 @@ body { background: #f4f6f9; font-family: 'Segoe UI', sans-serif; font-size: 14px
 .sb-link.active { background: rgba(255,255,255,.18); color: #fff; font-weight: 600; }
 .sb-link .badge { margin-left: auto; font-size: 10px; }
 
-/* Submenu */
-.sb-submenu { padding-left: 16px; display: none; }
-.sb-submenu.open { display: block; }
+/* Submenu dengan animasi dropdown */
+.sb-submenu {
+  padding-left: 14px;
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: max-height .28s cubic-bezier(.4,0,.2,1), opacity .22s ease, transform .22s ease;
+}
+.sb-submenu.open { max-height: 460px; opacity: 1; transform: translateY(0); }
 .sb-submenu .sb-link { font-size: 12.5px; padding: 7px 10px; }
 .sb-toggle .caret {
   margin-left: auto; font-size: 11px;
-  transition: transform .2s;
+  transition: transform .25s ease;
 }
 .sb-toggle.open .caret { transform: rotate(90deg); }
 
@@ -212,7 +219,9 @@ body { background: #f4f6f9; font-family: 'Segoe UI', sans-serif; font-size: 14px
 <!-- ── Sidebar ── -->
 <nav id="sidebar">
   <a href="<?= Helper::baseUrl('dashboard') ?>" class="sb-brand">
-    <div class="sb-brand-icon"><i class="bi bi-building-check"></i></div>
+    <div class="sb-brand-icon bg-white p-1" style="overflow:hidden">
+      <img src="<?= Helper::asset('icons/logo-ambadar.jpg') ?>" alt="Logo" style="width:100%;height:100%;object-fit:contain">
+    </div>
     <div class="sb-brand-text">
       <strong>Portal HR / GA</strong>
       <span>Yayasan Am Badar</span>
@@ -226,52 +235,65 @@ body { background: #f4f6f9; font-family: 'Segoe UI', sans-serif; font-size: 14px
       $active = ($uri === trim($href, '/')) ? ' active' : '';
       echo "<a href=\"" . Helper::baseUrl($href) . "\" class=\"sb-link{$active}\"><i class=\"bi bi-{$icon}\"></i>{$label}</a>";
     }
-    function sbActive(string $prefix, string $uri): string {
-      return str_starts_with($uri, $prefix) ? ' open active' : '';
+    function sbGroupOpen(array $prefixes, string $uri): string {
+      foreach ($prefixes as $p) {
+        if ($uri === $p || str_starts_with($uri, $p . '/')) return ' open active';
+      }
+      return '';
     }
+    $openInspeksi  = sbGroupOpen(['inspeksi', 'laporan', 'gedung', 'lantai', 'ruangan', 'standar'], $uri);
+    $openSurat     = sbGroupOpen(['surat'], $uri);
+    $openManajemen = sbGroupOpen(['notifikasi', 'users', 'settings', 'admin'], $uri);
   ?>
 
   <div class="sb-section">
-    <div class="sb-section-label">Utama</div>
+    <div class="sb-section-label">Menu Utama</div>
+
+    <!-- 1. Dashboard -->
     <?php sbLink('dashboard', 'speedometer2', 'Dashboard', $uri); ?>
-    <?php sbLink('inspeksi', 'clipboard2-check', 'Inspeksi Kebersihan', $uri); ?>
-    <?php sbLink('laporan', 'file-earmark-bar-graph', 'Laporan Inspeksi', $uri); ?>
-    <?php sbLink('notifikasi', 'bell', 'Notifikasi', $uri); ?>
-  </div>
 
-  <?php if (in_array($role, ['admin', 'supervisor'])): ?>
-  <div class="sb-section">
-    <div class="sb-section-label">HR / GA &amp; Surat</div>
-    <?php sbLink('surat', 'envelope-paper', 'Agenda &amp; Arsip Surat', $uri); ?>
-    <?php sbLink('surat/create', 'file-earmark-plus', 'Buat Surat Terformat', $uri); ?>
-  </div>
-  <?php endif; ?>
-
-  <?php if (in_array($role, ['admin', 'supervisor'])): ?>
-  <div class="sb-section">
-    <div class="sb-section-label">Master Data</div>
-    <!-- Lokasi submenu -->
-    <a href="#" class="sb-link sb-toggle<?= sbActive('gedung', $uri) ?>" data-target="sub-lokasi">
-      <i class="bi bi-building"></i>Lokasi
+    <!-- 2. Inspeksi Kebersihan (Utama + Master Data digabung) -->
+    <a href="#" class="sb-link sb-toggle<?= $openInspeksi ?>" data-target="sub-inspeksi">
+      <i class="bi bi-clipboard2-check"></i>Inspeksi Kebersihan
       <i class="bi bi-chevron-right caret"></i>
     </a>
-    <div class="sb-submenu<?= sbActive('gedung', $uri) ?: sbActive('lantai', $uri) ?: sbActive('ruangan', $uri) ?>" id="sub-lokasi">
-      <?php sbLink('gedung',  'buildings',   'Gedung',   $uri); ?>
-      <?php sbLink('lantai',  'layers',      'Lantai',   $uri); ?>
-      <?php sbLink('ruangan', 'door-open',   'Ruangan',  $uri); ?>
+    <div class="sb-submenu<?= $openInspeksi ? ' open' : '' ?>" id="sub-inspeksi">
+      <?php sbLink('inspeksi', 'list-task',              'Daftar Inspeksi',    $uri); ?>
+      <?php sbLink('laporan',  'file-earmark-bar-graph', 'Laporan Inspeksi',   $uri); ?>
+      <?php if (in_array($role, ['admin', 'supervisor'])): ?>
+        <?php sbLink('gedung',  'buildings',  'Gedung',             $uri); ?>
+        <?php sbLink('lantai',  'layers',     'Lantai',             $uri); ?>
+        <?php sbLink('ruangan', 'door-open',  'Ruangan',            $uri); ?>
+        <?php sbLink('standar', 'list-check', 'Standar Kebersihan', $uri); ?>
+      <?php endif; ?>
     </div>
-    <?php sbLink('standar', 'list-check', 'Standar Kebersihan', $uri); ?>
-  </div>
-  <?php endif; ?>
 
-  <?php if ($role === 'admin'): ?>
-  <div class="sb-section">
-    <div class="sb-section-label">Manajemen</div>
-    <?php sbLink('users',    'people',   'Pengguna',  $uri); ?>
-    <?php sbLink('settings', 'gear',     'Pengaturan', $uri); ?>
-    <?php sbLink('admin/activity-log', 'journal-text', 'Activity Log', $uri); ?>
+    <!-- 3. HR GA Surat -->
+    <?php if (in_array($role, ['admin', 'supervisor'])): ?>
+    <a href="#" class="sb-link sb-toggle<?= $openSurat ?>" data-target="sub-surat">
+      <i class="bi bi-envelope-paper"></i>HR GA Surat
+      <i class="bi bi-chevron-right caret"></i>
+    </a>
+    <div class="sb-submenu<?= $openSurat ? ' open' : '' ?>" id="sub-surat">
+      <?php sbLink('surat',        'folder2-open',      'Agenda &amp; Arsip Surat', $uri); ?>
+      <?php sbLink('surat/create', 'file-earmark-plus', 'Buat Surat Terformat',     $uri); ?>
+    </div>
+    <?php endif; ?>
+
+    <!-- 4. Manajemen -->
+    <a href="#" class="sb-link sb-toggle<?= $openManajemen ?>" data-target="sub-manajemen">
+      <i class="bi bi-sliders"></i>Manajemen
+      <i class="bi bi-chevron-right caret"></i>
+    </a>
+    <div class="sb-submenu<?= $openManajemen ? ' open' : '' ?>" id="sub-manajemen">
+      <?php sbLink('notifikasi', 'bell', 'Notifikasi', $uri); ?>
+      <?php if ($role === 'admin'): ?>
+        <?php sbLink('users',              'people',       'Pengguna',     $uri); ?>
+        <?php sbLink('settings',           'gear',         'Pengaturan',   $uri); ?>
+        <?php sbLink('admin/activity-log', 'journal-text', 'Activity Log', $uri); ?>
+      <?php endif; ?>
+    </div>
   </div>
-  <?php endif; ?>
 
   <!-- User info bawah -->
   <?php $u = Session::user(); ?>

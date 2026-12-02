@@ -5,10 +5,10 @@
 
 /* ── CSS Variables ──────────────────────────────────────────── */
 :root {
-  --green-dark:   #1a5c38;
-  --green-main:   #2d8653;
-  --green-light:  #e8f5ee;
-  --green-mid:    #d1fae5;
+  --green-dark:   #0e1b5c;
+  --green-main:   #1d4ed8;
+  --green-light:  #eff6ff;
+  --green-mid:    #dbeafe;
   --gold:         #c9a84c;
   --gold-light:   #fdf6e3;
   --sidebar-w:    240px;
@@ -108,10 +108,10 @@ body {
   border-color: var(--green-dark);
 }
 .btn-success:hover {
-  background: linear-gradient(135deg, #145030, var(--green-dark));
-  border-color: #145030;
+  background: linear-gradient(135deg, #091342, var(--green-dark));
+  border-color: #091342;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(26,92,56,.3);
+  box-shadow: 0 4px 12px rgba(14,27,92,.3);
 }
 .btn-success:active { transform: translateY(0); }
 
