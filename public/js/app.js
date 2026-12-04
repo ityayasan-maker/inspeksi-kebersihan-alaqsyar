@@ -159,35 +159,11 @@ const Skeleton = {
   }
 };
 
-/* ── Dark Mode Toggle ───────────────────────────────────────── */
+/* ── Mode Malam dinonaktifkan (selalu mode terang) ──────────── */
 const DarkMode = {
-  key: 'inspeksi_dark_mode',
-
   init() {
-    if (localStorage.getItem(this.key) === '1') {
-      document.body.classList.add('dark-mode');
-    }
-    // Render toggle button
-    const btn = document.getElementById('darkModeToggle');
-    if (btn) {
-      btn.addEventListener('click', () => this.toggle());
-      this.updateIcon(btn);
-    }
-  },
-
-  toggle() {
-    const isDark = document.body.classList.toggle('dark-mode');
-    localStorage.setItem(this.key, isDark ? '1' : '0');
-    const btn = document.getElementById('darkModeToggle');
-    if (btn) this.updateIcon(btn);
-  },
-
-  updateIcon(btn) {
-    const isDark = document.body.classList.contains('dark-mode');
-    btn.innerHTML = isDark
-      ? '<i class="bi bi-sun"></i>'
-      : '<i class="bi bi-moon"></i>';
-    btn.title = isDark ? 'Mode Terang' : 'Mode Gelap';
+    localStorage.removeItem('inspeksi_dark_mode');
+    document.body.classList.remove('dark-mode');
   }
 };
 

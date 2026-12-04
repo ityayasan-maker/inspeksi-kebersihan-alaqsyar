@@ -208,9 +208,9 @@ body { background: #f4f6f9; font-family: 'Segoe UI', sans-serif; font-size: 14px
 }
 </style>
 
-<link rel="stylesheet" href="<?= Helper::asset('css/app.css') ?>">
-<link rel="stylesheet" href="<?= Helper::asset('css/sidebar.css') ?>">
-<link rel="stylesheet" href="<?= Helper::asset('css/upload.css') ?>">
+<link rel="stylesheet" href="<?= Helper::asset('css/app.css?v=20261204') ?>">
+<link rel="stylesheet" href="<?= Helper::asset('css/sidebar.css?v=20261204') ?>">
+<link rel="stylesheet" href="<?= Helper::asset('css/upload.css?v=20261204') ?>">
 <?php if (!empty($extraCss)) echo $extraCss; ?>
 </head>
 <body>
@@ -220,13 +220,9 @@ body { background: #f4f6f9; font-family: 'Segoe UI', sans-serif; font-size: 14px
 
 <!-- ── Sidebar ── -->
 <nav id="sidebar">
-  <a href="<?= Helper::baseUrl('dashboard') ?>" class="sb-brand">
-    <div class="sb-brand-icon bg-white p-1" style="overflow:hidden">
-      <img src="<?= Helper::asset('icons/logo-ambadar.jpg') ?>" alt="Logo" style="width:100%;height:100%;object-fit:contain">
-    </div>
-    <div class="sb-brand-text">
-      <strong>Portal HR / GA</strong>
-      <span>Yayasan Am Badar</span>
+  <a href="<?= Helper::baseUrl('dashboard') ?>" class="sb-brand justify-content-center py-3 px-3">
+    <div class="bg-white rounded-3 px-3 py-2 w-100 text-center shadow-sm">
+      <img src="<?= Helper::asset('icons/logo-ambadar.jpg') ?>" alt="Yayasan Am Badar" style="height:48px; width:100%; object-fit:contain; display:block;">
     </div>
   </a>
 
@@ -323,11 +319,6 @@ body { background: #f4f6f9; font-family: 'Segoe UI', sans-serif; font-size: 14px
     <i class="bi bi-list"></i>
   </button>
   <span class="topbar-title"><?= Helper::e($pageTitle ?? 'Dashboard') ?></span>
-
-  <!-- Dark mode toggle -->
-  <button id="darkModeToggle" class="topbar-notif border-0 bg-transparent" title="Mode Gelap">
-    <i class="bi bi-moon"></i>
-  </button>
 
   <!-- Notifikasi -->
   <a href="<?= Helper::baseUrl('notifikasi') ?>" class="topbar-notif" id="notifBtn" title="Notifikasi">
@@ -477,8 +468,8 @@ $.extend(true, $.fn.dataTable.defaults, {
 });
 </script>
 
-<script src="<?= Helper::asset('js/app.js') ?>"></script>
-<script src="<?= Helper::asset('js/upload.js') ?>"></script>
+<script src="<?= Helper::asset('js/app.js?v=20261204') ?>"></script>
+<script src="<?= Helper::asset('js/upload.js?v=20261204') ?>"></script>
 
 <!-- PWA Service Worker Registration & Install Banner -->
 <script>

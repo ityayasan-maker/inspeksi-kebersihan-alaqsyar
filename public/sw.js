@@ -1,18 +1,10 @@
-const CACHE_NAME = 'inspeksi-cache-v1';
+const CACHE_NAME = 'hrga-ambadar-v3';
 const PRECACHE_ASSETS = [
   './',
   './manifest.json',
   './icons/icon-192x192.png',
   './icons/icon-512x512.png',
-  './css/app.css',
-  './css/sidebar.css',
-  './css/upload.css',
-  './js/app.js',
-  './js/upload.js',
-  'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css',
-  'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css',
-  'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js',
-  'https://cdn.jsdelivr.net/npm/sweetalert2@11'
+  './icons/logo-ambadar.jpg'
 ];
 
 // Install: precache essential shell assets
